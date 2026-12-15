@@ -1,0 +1,20 @@
+{
+  "name": "shoot-and-hide",
+  "version": "0.1.0",
+  "description": "Multiplayer hide-and-shoot game with rooms, teams and coins",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.7.5"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.7.5"
+  }
+}

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shoot and Hide</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Menu: name, create or join a room -->
+  <section id="menu" class="screen active">
+    <h1>Shoot and Hide</h1>
+    <p class="sub">Hide behind the crates. Survive the shooters. Win coins.</p>
+    <label>Your name <input id="name" maxlength="16" placeholder="Nickname" /></label>
+    <button id="btnCreate" class="primary">Create room</button>
+    <div class="row">
+      <input id="code" maxlength="5" placeholder="Room code" />
+      <button id="btnJoin">Join</button>
+    </div>
+    <p id="menuError" class="error"></p>
+  </section>
+
+  <!-- Lobby: teams and start -->
+  <section id="lobby" class="screen">
+    <h2>Room <span id="roomCode"></span></h2>
+    <p class="sub">Share this code with friends. Up to 10 players, two teams.</p>
+    <div class="teams">
+      <div class="team" id="team0"><h3>Team A</h3><ul></ul></div>
+      <div class="team" id="team1"><h3>Team B</h3><ul></ul></div>
+    </div>
+    <div class="row">
+      <button id="btnTeamA">Join Team A</button>
+      <button id="btnTeamB">Join Team B</button>
+    </div>
+    <button id="btnStart" class="primary">Start match</button>
+    <p id="lobbyMsg" class="sub"></p>
+    <p id="lobbyError" class="error"></p>
+  </section>
+
+  <!-- Game -->
+  <section id="game" class="screen">
+    <div class="hud">
+      <div><b>Round</b> <span id="roundNo">-</span></div>
+      <div><b>Score</b> <span id="score">0 - 0</span></div>
+      <div id="role" class="role"></div>
+      <div><b>Bullets</b> <span id="bullets">-</span></div>
+      <div><b>Coins</b> <span id="coins">0</span></div>
+      <button id="btnShop">Shop</button>
+    </div>
+    <canvas id="arena" width="1200" height="700"></canvas>
+    <p id="status" class="status"></p>
+    <p class="help" id="help"></p>
+  </section>
+
+  <!-- Shop overlay -->
+  <div id="shop" class="overlay hidden">
+    <div class="panel">
+      <h2>Shop</h2>
+      <p>Your coins: <b id="shopCoins">0</b></p>
+      <div id="shopItems"></div>
+      <button id="btnShopClose">Close</button>
+    </div>
+  </div>
+
+  <!-- Match end overlay -->
+  <div id="matchEnd" class="overlay hidden">
+    <div class="panel">
+      <h2 id="endTitle"></h2>
+      <p id="endText"></p>
+      <button id="btnBackLobby" class="primary">Back to lobby</button>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.7.5/dist/socket.io.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
