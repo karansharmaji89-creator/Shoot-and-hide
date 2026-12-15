@@ -56,17 +56,18 @@ function circleHitsRect(cx, cy, rad, r) {
 
 // Obstacles: walls (indestructible), crates and drums (destroyed by one shot)
 function makeObstacles() {
+  // Sizes are big enough to fully cover a hider (about 38 x 100 px)
   const types = [
-    'crate', 'crate', 'crate', 'crate', 'crate', 'crate',
+    'crate', 'crate', 'crate', 'crate',
     'drum', 'drum', 'drum', 'drum',
-    'wall', 'wall', 'wall', 'wall',
+    'wall', 'wall', 'wall', 'wall', 'wall',
   ];
   const list = [];
   let tries = 0;
-  while (list.length < 14 && tries++ < 800) {
+  while (list.length < 14 && tries++ < 2000) {
     const type = types[Math.floor(Math.random() * types.length)];
-    const w = type === 'wall' ? 28 : type === 'drum' ? 40 : 50;
-    const h = type === 'wall' ? 110 + Math.random() * 110 : type === 'drum' ? 40 : 50;
+    const w = type === 'wall' ? 260 : 200;
+    const h = type === 'wall' ? 300 : 200;
     const r = {
       id: list.length,
       type,
