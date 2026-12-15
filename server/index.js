@@ -24,6 +24,7 @@ const CFG = {
   COIN_WIN: 100,          // per winning-team player
   COIN_LOSE: 20,          // per losing-team player
   COIN_HIT: 25,           // bonus to the shooter who hits
+  TROPHY_WIN: 20,         // trophies per winning-team player
   SHOP: {
     extraBullet: { name: 'Extra bullet', cost: 50, maxLevel: 3 },
   },
@@ -34,7 +35,7 @@ const accounts = new Map(); // name -> { coins, upgrades }
 
 function getAccount(name) {
   if (!accounts.has(name)) {
-    accounts.set(name, { coins: CFG.COIN_START, upgrades: { extraBullet: 0 } });
+    accounts.set(name, { coins: CFG.COIN_START, trophies: 0, upgrades: { extraBullet: 0 } });
   }
   return accounts.get(name);
 }
@@ -136,7 +137,10 @@ function publicRoom(room) {
     shop: CFG.SHOP,
     players: [...room.players.values()].map((p) => {
       const acc = getAccount(p.name);
-      return { id: p.id, name: p.name, team: p.team, coins: acc.coins, upgrades: acc.upgrades };
+      return {
+        id: p.id, name: p.name, team: p.team,
+        coins: acc.coins, trophies: acc.trophies, upgrades: acc.upgrades,
+      };
     }),
   };
 }
@@ -255,14 +259,17 @@ function endMatch(room, winnerTeam, reason) {
   clearTimeout(room.timer);
   room.state = 'ended';
   room.round = null;
-  const coins = {};
+  const rewards = {};
   for (const p of room.players.values()) {
     const acc = getAccount(p.name);
-    const gain = p.team === winnerTeam ? CFG.COIN_WIN : CFG.COIN_LOSE;
-    acc.coins += gain;
-    coins[p.id] = gain;
+    const won = p.team === winnerTeam;
+    const coins = won ? CFG.COIN_WIN : CFG.COIN_LOSE;
+    const trophies = won ? CFG.TROPHY_WIN : 0;
+    acc.coins += coins;
+    acc.trophies += trophies;
+    rewards[p.id] = { coins, trophies };
   }
-  io.to(room.code).emit('matchEnd', { winnerTeam, reason, score: room.score, coins });
+  io.to(room.code).emit('matchEnd', { winnerTeam, reason, score: room.score, rewards });
   broadcastRoom(room);
 }
 

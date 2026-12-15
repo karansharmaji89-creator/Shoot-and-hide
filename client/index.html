@@ -2,72 +2,101 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Shoot and Hide</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Menu: name, create or join a room -->
+  <!-- Menu -->
   <section id="menu" class="screen active">
-    <h1>Shoot and Hide</h1>
-    <p class="sub">Hide behind the crates. Survive the shooters. Win coins.</p>
-    <label>Your name <input id="name" maxlength="16" placeholder="Nickname" /></label>
-    <button id="btnCreate" class="primary">Create room</button>
-    <div class="row">
-      <input id="code" maxlength="5" placeholder="Room code" />
-      <button id="btnJoin">Join</button>
+    <div class="logo">SHOOT<span>&amp;</span>HIDE</div>
+    <p class="sub">Hide behind the crates. Survive the shooters. Win trophies.</p>
+    <div class="card">
+      <label>Nickname<input id="name" maxlength="16" placeholder="Enter a name" /></label>
+      <button id="btnCreate" class="cta">Create room</button>
+      <div class="divider"><span>or join</span></div>
+      <div class="row">
+        <input id="code" maxlength="5" placeholder="ROOM CODE" class="code-input" />
+        <button id="btnJoin" class="btn-dark">Join</button>
+      </div>
+      <p id="menuError" class="error"></p>
     </div>
-    <p id="menuError" class="error"></p>
   </section>
 
-  <!-- Lobby: teams and start -->
+  <!-- Lobby -->
   <section id="lobby" class="screen">
-    <h2>Room <span id="roomCode"></span></h2>
-    <p class="sub">Share this code with friends. Up to 10 players, two teams.</p>
+    <div class="topbar">
+      <div class="pill"><span class="ico">&#127942;</span><b id="lobbyTrophies">0</b></div>
+      <div class="pill"><span class="ico">&#128176;</span><b id="lobbyCoins">0</b></div>
+    </div>
+    <h2>Room <span id="roomCode" class="code"></span></h2>
+    <p class="sub">Share this code. Up to 10 players, two teams.</p>
     <div class="teams">
-      <div class="team" id="team0"><h3>Team A</h3><ul></ul></div>
-      <div class="team" id="team1"><h3>Team B</h3><ul></ul></div>
+      <div class="team team-a" id="team0"><h3>Team A</h3><ul></ul></div>
+      <div class="team team-b" id="team1"><h3>Team B</h3><ul></ul></div>
     </div>
     <div class="row">
-      <button id="btnTeamA">Join Team A</button>
-      <button id="btnTeamB">Join Team B</button>
+      <button id="btnTeamA" class="btn-dark">Join Team A</button>
+      <button id="btnTeamB" class="btn-dark">Join Team B</button>
     </div>
-    <button id="btnStart" class="primary">Start match</button>
+    <button id="btnStart" class="cta big">START MATCH</button>
     <p id="lobbyMsg" class="sub"></p>
     <p id="lobbyError" class="error"></p>
+    <button id="btnShopLobby" class="btn-dark">Shop</button>
   </section>
 
-  <!-- Game -->
+  <!-- Battle -->
   <section id="game" class="screen">
-    <div class="hud">
-      <div><b>Round</b> <span id="roundNo">-</span></div>
-      <div><b>Score</b> <span id="score">0 - 0</span></div>
-      <div id="role" class="role"></div>
-      <div><b>Bullets</b> <span id="bullets">-</span></div>
-      <div><b>Coins</b> <span id="coins">0</span></div>
-      <button id="btnShop">Shop</button>
+    <div class="topbar">
+      <div class="pill"><span class="ico">&#127942;</span><b id="trophies">0</b></div>
+      <div class="pill"><span class="ico">&#128176;</span><b id="coins">0</b></div>
+      <div class="score">
+        <span class="team-a-text" id="scoreA">0</span>
+        <span class="dash">-</span>
+        <span class="team-b-text" id="scoreB">0</span>
+      </div>
+      <div id="role" class="role">-</div>
     </div>
-    <canvas id="arena" width="1200" height="700"></canvas>
-    <p id="status" class="status"></p>
-    <p class="help" id="help"></p>
+    <div class="arena-wrap">
+      <canvas id="arena" width="1200" height="700"></canvas>
+      <!-- Match intro card -->
+      <div id="versus" class="versus hidden">
+        <div class="versus-title">Starting a match...</div>
+        <div class="versus-cols">
+          <div class="versus-team team-a-text"><h4>Team A</h4><ul id="vsA"></ul></div>
+          <div class="vs">VS</div>
+          <div class="versus-team team-b-text"><h4>Team B</h4><ul id="vsB"></ul></div>
+        </div>
+      </div>
+    </div>
+    <div class="bottombar">
+      <p id="status" class="status"></p>
+      <p id="help" class="help"></p>
+      <button id="btnShop" class="btn-dark">Shop</button>
+    </div>
   </section>
 
-  <!-- Shop overlay -->
+  <!-- Shop -->
   <div id="shop" class="overlay hidden">
     <div class="panel">
       <h2>Shop</h2>
-      <p>Your coins: <b id="shopCoins">0</b></p>
+      <p>Coins: <b id="shopCoins">0</b></p>
       <div id="shopItems"></div>
-      <button id="btnShopClose">Close</button>
+      <button id="btnShopClose" class="btn-dark">Close</button>
     </div>
   </div>
 
-  <!-- Match end overlay -->
+  <!-- Results -->
   <div id="matchEnd" class="overlay hidden">
-    <div class="panel">
-      <h2 id="endTitle"></h2>
-      <p id="endText"></p>
-      <button id="btnBackLobby" class="primary">Back to lobby</button>
+    <div class="panel results">
+      <div id="resultTitle" class="result-title">VICTORY</div>
+      <p id="resultReason" class="sub"></p>
+      <div class="result-score"><span id="resA" class="team-a-text">0</span> - <span id="resB" class="team-b-text">0</span></div>
+      <div class="rewards">
+        <div class="reward"><span class="ico big-ico">&#128176;</span><b id="rwCoins">+0</b><small>coins</small></div>
+        <div class="reward"><span class="ico big-ico">&#127942;</span><b id="rwTrophies">+0</b><small>trophies</small></div>
+      </div>
+      <button id="btnBackLobby" class="cta big">CLAIM</button>
     </div>
   </div>
 
