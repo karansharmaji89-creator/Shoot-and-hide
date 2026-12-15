@@ -35,6 +35,17 @@
   const mouse = { x: W / 2, y: H / 2, inside: false };
   const keys = {};
 
+  // Sprites (SVG files in client/assets)
+  const sprites = {};
+  ['crate', 'drum', 'wall', 'hider', 'shooter'].forEach((name) => {
+    const img = new Image();
+    img.src = 'assets/' + name + '.svg';
+    sprites[name] = img;
+  });
+  function ready(img) {
+    return img && img.complete && img.naturalWidth > 0;
+  }
+
   // ---- helpers ----
   function showScreen(id) {
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === id));
@@ -368,7 +379,7 @@
 
   // ---- drawing ----
   function drawFloor() {
-    ctx.fillStyle = '#e6d9bd';
+    ctx.fillStyle = '#f2d08a';
     ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = 'rgba(120, 95, 60, 0.12)';
     ctx.lineWidth = 2;
@@ -377,6 +388,10 @@
   }
 
   function drawObstacle(o) {
+    if (ready(sprites[o.type])) {
+      ctx.drawImage(sprites[o.type], o.x, o.y, o.w, o.h);
+      return;
+    }
     ctx.save();
     if (o.type === 'wall') {
       ctx.fillStyle = '#8a8f99';
@@ -428,33 +443,41 @@
     roundInfo.shooterQueue.forEach((id, i) => {
       const p = spawnPos(side, n, i);
       const active = turn && turn.shooterId === id;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 18, 0, Math.PI * 2);
-      ctx.fillStyle = teamColor;
-      ctx.fill();
-      ctx.lineWidth = active ? 5 : 2;
-      ctx.strokeStyle = active ? '#d7ff4a' : '#1b1f24';
-      ctx.stroke();
+      if (active) {
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y + 18, 26, 7, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(215,255,74,0.8)';
+        ctx.fill();
+      }
+      if (ready(sprites.shooter)) {
+        ctx.drawImage(sprites.shooter, p.x - 35, p.y - 82, 70, 100);
+      } else {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 18, 0, Math.PI * 2);
+        ctx.fillStyle = teamColor;
+        ctx.fill();
+      }
       ctx.fillStyle = '#1b1f24';
       ctx.font = 'bold 13px system-ui';
       ctx.textAlign = 'center';
-      ctx.fillText(nameOf(id), p.x, p.y - 26);
+      ctx.fillText(nameOf(id), p.x, p.y - 90);
     });
 
     // hider
     const hp = revealed || hiderPos;
     if (hp && canSeeHider()) {
-      ctx.beginPath();
-      ctx.arc(hp.x, hp.y, HIDER_R, 0, Math.PI * 2);
-      ctx.fillStyle = '#2e7d4f';
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#143822';
-      ctx.stroke();
+      if (ready(sprites.hider)) {
+        ctx.drawImage(sprites.hider, hp.x - 19, hp.y - 82, 38, 100);
+      } else {
+        ctx.beginPath();
+        ctx.arc(hp.x, hp.y, HIDER_R, 0, Math.PI * 2);
+        ctx.fillStyle = '#2e7d4f';
+        ctx.fill();
+      }
       ctx.fillStyle = '#1b1f24';
       ctx.font = 'bold 13px system-ui';
       ctx.textAlign = 'center';
-      ctx.fillText(nameOf(roundInfo.hiderId), hp.x, hp.y - 26);
+      ctx.fillText(nameOf(roundInfo.hiderId), hp.x, hp.y - 90);
     }
 
     // aim line for the shooter on turn
